@@ -2,6 +2,10 @@
 
 Yeh Python project ek video ko ASCII characters (`.`, `:`, `+`, `#`, `@` jaise symbols) se draw karke animated player window mein dikhata hai. Video ke bright aur dark areas alag characters mein convert hote hain. Start mein ek particle swirl animation video ke first frame ko banati hai.
 
+## Browser / live version
+
+`index.html` browser mein chalne wala version hai. GitHub Pages enable hone ke baad ise yahan khola ja sakta hai: <https://luckysaini01.github.io/python-ey/>. Browser version mein **Play**, **Pause**, **Restart**, **Fullscreen**, aur **Detail** controls hain. Yeh same `ascii-player/eye2.mp4` video use karta hai.
+
 ## Project files
 
 - `ascii-player/video_to_ascii.py` — video process karne aur ASCII player chalane wala Python script.
