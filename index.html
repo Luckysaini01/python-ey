@@ -54,7 +54,7 @@
       <button id="restart" type="button">↺ Restart</button>
       <button id="fullscreen" type="button">⛶ Fullscreen</button>
       <span class="spacer"></span>
-      <label class="range-wrap" for="detail">Detail <input id="detail" type="range" min="70" max="180" value="140"><output id="detail-value">140 cols</output></label>
+      <label class="range-wrap" for="detail">Detail <input id="detail" type="range" min="90" max="260" value="180"><output id="detail-value">180 cols</output></label>
     </div>
     <div class="caption"><span>Brightness mapped to ASCII · <span id="fps">—</span> FPS</span><span>Click Play if the video doesn’t start automatically</span></div>
     <div class="note"><strong>How it works:</strong> each video frame is sampled, converted to grayscale, and mapped from dark to bright across a character ramp. Everything runs in your browser. The original Python player and setup instructions are in the <a href="https://github.com/Luckysaini01/python-ey" style="color:#c8b58a">GitHub repo</a>.</div>
@@ -81,6 +81,18 @@
       const fontSize = 10;
       const cellWidth = fontSize * 0.62;
       const cellHeight = fontSize * 1.2;
+      let renderWidth = 0;
+
+      function resizeCanvas() {
+        const cssWidth = canvas.clientWidth;
+        const dpr = window.devicePixelRatio || 1;
+        const pixelWidth = Math.max(1, Math.round(cssWidth * dpr));
+        if (pixelWidth !== renderWidth) {
+          renderWidth = pixelWidth;
+          canvas.width = pixelWidth;
+          canvas.height = Math.max(1, Math.round(pixelWidth * (video.videoHeight / video.videoWidth || 0.5625)));
+        }
+      }
 
       function draw(now) {
         if (video.readyState >= 2 && now - lastPaint > 30) {
@@ -91,14 +103,13 @@
           sample.height = rows;
           sampleCtx.drawImage(video, 0, 0, columns, rows);
           const pixels = sampleCtx.getImageData(0, 0, columns, rows).data;
-          const width = Math.ceil(columns * cellWidth);
-          const height = Math.ceil(rows * cellHeight);
-          if (canvas.width !== width || canvas.height !== height) {
-            canvas.width = width;
-            canvas.height = height;
-          }
+          resizeCanvas();
+          const scale = canvas.width / (columns * cellWidth);
+          const width = canvas.width;
+          const height = canvas.height;
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
           ctx.fillStyle = "#000";
-          ctx.fillRect(0, 0, width, height);
+          ctx.fillRect(0, 0, width / scale, height / scale);
           ctx.font = `${fontSize}px "Courier New", monospace`;
           ctx.textBaseline = "top";
           for (let y = 0; y < rows; y++) {
@@ -143,7 +154,9 @@
       detail.addEventListener("input", () => {
         columns = Number(detail.value);
         detailValue.textContent = `${columns} cols`;
+        lastPaint = 0;
       });
+      new ResizeObserver(() => { renderWidth = 0; }).observe(canvas);
       video.addEventListener("loadeddata", () => { status.textContent = "READY"; });
     })();
   </script>
